@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Just Press Space</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1b1f3b, #000);
+      height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+      overflow: hidden;
+    }
+
+    /* COUNTER */
+    .counter {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 14px;
+      opacity: 0.75;
+    }
+
+    /* CAPTION */
+    .caption {
+      position: absolute;
+      top: 60px;
+      width: 100%;
+      text-align: center;
+      font-size: 24px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .caption.show {
+      opacity: 1;
+    }
+
+    /* CAPTAIN — IDLE FOREVER */
+    .captain {
+      position: absolute;
+      width: 160px;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      animation: idleFloat 4s ease-in-out infinite;
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    @keyframes idleFloat {
+      0%   { transform: translate(-50%, -50%) translateY(0); }
+      50%  { transform: translate(-50%, -50%) translateY(-18px); }
+      100% { transform: translate(-50%, -50%) translateY(0); }
+    }
+
+    /* BUTTON — MOBILE FIRST */
+    button {
+      position: absolute;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 16px 36px;
+      font-size: 18px;
+      border: none;
+      border-radius: 40px;
+      background: linear-gradient(135deg, #7b5cff, #9b7bff);
+      color: white;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* FLASH */
+    .flash {
+      animation: flash 0.25s;
+    }
+
+    @keyframes flash {
+      from { background: rgba(255,255,255,0.12); }
+      to   { background: transparent; }
+    }
+
+    /* PARTICLES */
+    .particle {
+      position: absolute;
+      font-size: 20px;
+      animation: particle 1s forwards;
+      pointer-events: none;
+    }
+
+    @keyframes particle {
+      from {
+        opacity: 1;
+        transform: translate(0,0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) scale(0.5);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="counter">
+    Presses: <span id="count">0</span>
+  </div>
+
+  <div id="caption" class="caption">JUST PRESS SPACE</div>
+
+  <img
+    id="captain"
+    class="captain"
+    src="https://via.placeholder.com/160x160.png?text=Captain+Spacebar"
+    alt="Captain Spacebar"
+  />
+
+  <button onclick="triggerPress()">PRESS SPACE</button>
+
+  <script>
+    const captions = [
+      "JUST PRESS SPACE 🚀",
+      "SPACEBAR ENERGY SPIKE",
+      "MAINFRAME RESPONDING",
+      "THE CHART FELT THAT 📈",
+      "KEEP PRESSING ⌨️",
+      "CHAOS… CONTROLLED"
+    ];
+
+    const emojis = ["🚀", "🌕", "⌨️", "🔥", "💥"];
+
+    let count = 0;
+    let locked = false;
+
+    function triggerPress() {
+      if (locked) return;
+      locked = true;
+
+      count++;
+      document.getElementById("count").textContent = count;
+
+      const caption = document.getElementById("caption");
+      const captain = document.getElementById("captain");
+
+      // Caption
+      caption.textContent = captions[Math.floor(Math.random() * captions.length)];
+      caption.classList.add("show");
+
+      // Burst movement
+      const offsetX = (Math.random() - 0.5) * 220;
+      const offsetY = (Math.random() - 0.5) * 180;
+      const rotation = (Math.random() - 0.5) * 60;
+
+      captain.style.transform =
+        `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg) scale(1.15)`;
+
+      // Flash
+      document.body.classList.add("flash");
+
+      // Particles
+      for (let i = 0; i < 6; i++) {
+        spawnParticle(window.innerWidth / 2, window.innerHeight / 2);
+      }
+
+      // Return to idle
+      setTimeout(() => {
+        caption.classList.remove("show");
+        document.body.classList.remove("flash");
+        captain.style.transform = "translate(-50%, -50%)";
+        locked = false;
+      }, 900);
+    }
+
+    function spawnParticle(x, y) {
+      const p = document.createElement("div");
+      p.className = "particle";
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+      p.style.setProperty("--x", (Math.random() - 0.5) * 200 + "px");
+      p.style.setProperty("--y", (Math.random() - 0.5) * 200 + "px");
+
+      p.style.left = x + "px";
+      p.style.top = y + "px";
+
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        triggerPress();
+      }
+    });
+  </script>
+
+</body>
+</html>
